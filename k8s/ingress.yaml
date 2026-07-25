@@ -8,11 +8,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - registry.local          # або будь-яке ім'я/IP, під яке видано сертифікат
-      secretName: node-app-tls    # той самий Secret, що й раніше
+        - registry.local
+      secretName: node-app-tls
   rules:
-    - host: registry.local
-      http:
+    - http:
         paths:
           - path: /
             pathType: Prefix
@@ -20,4 +19,4 @@ spec:
               service:
                 name: node-app-service
                 port:
-                  number: 80       # звичайний HTTP-порт сервісу, БЕЗ 443/3443
+                  number: 80
