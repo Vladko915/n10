@@ -1,0 +1,38 @@
+name: Build and Deploy to K8s
+
+on:
+  push:
+    branches: [ "main" ]
+
+env:
+  REGISTRY: registry.local:5000
+  IMAGE_NAME: node-app
+  NAMESPACE: default
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build docker image
+        run: |
+          docker build -t ${REGISTRY}/${IMAGE_NAME}:${{ github.sha }} \
+                       -t ${REGISTRY}/${IMAGE_NAME}:latest .
+
+      - name: Push image to local registry
+        run: |
+          docker push ${REGISTRY}/${IMAGE_NAME}:${{ github.sha }}
+          docker push ${REGISTRY}/${IMAGE_NAME}:latest
+
+      - name: Set image in deployment manifest
+        run: |
+          sed -i "s#IMAGE_PLACEHOLDER#${REGISTRY}/${IMAGE_NAME}:${{ github.sha }}#g" k8s/deployment.yaml
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f k8s/deployment.yaml -n ${NAMESPACE}
+          kubectl apply -f k8s/service.yaml -n ${NAMESPACE}
+          kubectl rollout status deployment/node-app -n ${NAMESPACE} --timeout=120s
