@@ -6,8 +6,8 @@ spec:
   selector:
     app: node-app
   ports:
-    - protocol: TCP
+    - name: http
+      protocol: TCP
       port: 80
       targetPort: 3000
-      nodePort: 30300
-  type: NodePort
+  type: ClusterIP

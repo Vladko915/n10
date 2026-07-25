@@ -5,7 +5,7 @@ on:
     branches: [ "main" ]
 
 env:
-  REGISTRY: registry.local:5000
+  REGISTRY: registry.local:30500
   IMAGE_NAME: node-app
   NAMESPACE: default
 
@@ -35,6 +35,7 @@ jobs:
         run: |
           kubectl apply -f k8s/deployment.yaml -n ${NAMESPACE}
           kubectl apply -f k8s/service.yaml -n ${NAMESPACE}
+          kubectl apply -f k8s/ingress.yaml -n ${NAMESPACE}
           kubectl rollout status deployment/node-app -n ${NAMESPACE} --timeout=120s
 
       - name: Record change cause
